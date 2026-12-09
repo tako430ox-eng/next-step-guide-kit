@@ -126,7 +126,7 @@ Wrong or outdated information does real harm to people in trouble. This is the m
 Pages and documents issued by national or local government and public bodies. Use summary sites and news reports only as leads for finding them.
 
 **4-2. Keep an evidence table for every page.**
-For each sentence of the page, record which document, where in it, what it says, and when you checked. Amounts, deadlines, numbers of days, eligibility, office names, phone numbers and opening hours must always be in it.
+For each sentence of the page, record which document, where in it, what it says, and when you checked. Amounts, deadlines, numbers of days, eligibility, office names, phone numbers (and the area they cover) and opening hours must always be in it.
 
 | Sentence on the page | Source (publisher, title, URL) | What the source says | Date checked | Confidence |
 |---|---|---|---|---|
@@ -197,7 +197,8 @@ That you did not actually call the phone numbers, that you did not test on real 
 
 Japan's answers cannot be used in another country. Research the following again for your own.
 
-- [ ] Emergency numbers (police, ambulance) and 24-hour helplines. Number, hours, call charges, and the source document.
+- [ ] Emergency numbers (police, ambulance) and 24-hour helplines. Number, the area where the number works, hours, call charges, and the source document.
+- [ ] Add a phone link (`tel:`) only after checking the number and the area it covers in official sources. Never link a placeholder number (even a placeholder can be a real number somewhere; 000, for example, is the emergency number in Australia). This is why the numbers in the skeleton are not links.
 - [ ] The name of the public office where a person with no housing, food or money today goes first, and how to find it.
 - [ ] Where people escaping violence can get help.
 - [ ] Services that can be used in other languages, in sign language, or in writing.

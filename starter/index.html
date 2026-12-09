@@ -8,7 +8,8 @@
   2. Set <html lang="..."> to your language. Measure text size and line height again for that language.
   3. Set the "quick exit" destination (EXIT_URL and the two matching href values) to an ordinary page, such as a weather forecast.
   4. To add a situation, keep the data-pick of the <li> and the id of <section class="situation" id="..."> the same.
-  5. Before publishing, go through chapters 3 (minimums), 4 (evidence table) and 5 (review) of the guide.
+  5. Make a phone number a phone link (tel:) only after checking the number and the area it covers in official sources. Never link a placeholder number.
+  6. Before publishing, go through chapters 3 (minimums), 4 (evidence table) and 5 (review) of the guide.
 
   Promises (please do not change)
   - Load nothing from outside servers. Send nothing the user enters or chooses. No advertising and no analytics that follow individuals (if you count page opens, follow chapter 2 of the guide).
@@ -113,11 +114,14 @@ dl.facts dd { margin: 0 0 8px; }
 <div class="urgent" id="urgent">
 <p class="small">In an emergency (press to see where to get help)</p>
 <details class="fold"><summary>If your life is in danger</summary>
+<!-- The numbers are deliberately not links. Even a placeholder number can be a real number somewhere.
+     Check the number, and the area where it works, in your own country's or region's official sources,
+     then make it a link in the form <a href="tel:CHECKED-NUMBER">CHECKED-NUMBER</a>. -->
 <ul>
-<li>[[If you are in immediate danger and need the police]]: <a href="tel:000">[[number]]</a></li>
-<li>[[If you are injured or suddenly ill and need an ambulance]]: <a href="tel:000">[[number]]</a></li>
-<li>[[If you feel you cannot go on]]: [[name of the helpline]] <a href="tel:000">[[number]]</a> ([[hours, call charges]])</li>
-<li>[[If you need to get away from violence]]: [[name of the service]] <a href="tel:000">[[number]]</a> ([[hours]])</li>
+<li>[[If you are in immediate danger and need the police]]: <b>[[number]]</b></li>
+<li>[[If you are injured or suddenly ill and need an ambulance]]: <b>[[number]]</b></li>
+<li>[[If you feel you cannot go on]]: [[name of the helpline]] <b>[[number]]</b> ([[hours, call charges]])</li>
+<li>[[If you need to get away from violence]]: [[name of the service]] <b>[[number]]</b> ([[hours]])</li>
 </ul>
 </details>
 <details class="fold"><summary>If you have nowhere to sleep tonight, or no food or money today</summary>
