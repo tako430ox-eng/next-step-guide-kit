@@ -1,0 +1,301 @@
+<!doctype html>
+<!--
+  A guidance page skeleton that works as a single file (2026-12-09)
+  Author: Kurashi no Tasukebune https://tako430ox-eng.github.io/shien-news/ / MIT License (see LICENSE)
+
+  How to use
+  1. Replace every part in [[ ]] with content you have checked in your own country's official sources. Do not write what you have not checked.
+  2. Set <html lang="..."> to your language. Measure text size and line height again for that language.
+  3. Set the "quick exit" destination (EXIT_URL and the two matching href values) to an ordinary page, such as a weather forecast.
+  4. To add a situation, keep the data-pick of the <li> and the id of <section class="situation" id="..."> the same.
+  5. Before publishing, go through chapters 3 (minimums), 4 (evidence table) and 5 (review) of the guide.
+
+  Promises (please do not change)
+  - Load nothing from outside servers. Send nothing the user enters or chooses. No advertising and no analytics that follow individuals (if you count page opens, follow chapter 2 of the guide).
+  - Everything can be read even when scripts do not run.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When [[the problem]]: what to do today and where to get help | [[Site name]]</title>
+<meta name="description" content="[[Who this page is for and what it tells them, in one or two sentences]]">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1c1b19; --soft: #55524c; --line: #8a857c;
+  --accent: #0b5d4b; --accent-ink: #ffffff; --today: #e9f3ee; --warn: #b3261e; --say: #f3efe6;
+  --tap: 48px; --r: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #171716; --surface: #222220; --ink: #f1efe9; --soft: #c2beb5; --line: #8f8a80;
+    --accent: #8fd3bd; --accent-ink: #10241e; --today: #1f2e29; --warn: #ff8a80; --say: #2a2925; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.7 system-ui, sans-serif; overflow-wrap: anywhere;
+  padding-bottom: calc(max(var(--tap) + 16px, 3rem) + env(safe-area-inset-bottom, 0px)); }
+.page { max-width: 42rem; margin: 0 auto; padding: 0 16px 32px; }
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 16px 0 8px; }
+h2 { font-size: 1.375rem; line-height: 1.5; margin: 32px 0 8px; }
+h3 { font-size: 1.125rem; line-height: 1.5; margin: 24px 0 8px; }
+h4 { font-size: 1.375rem; line-height: 1.5; margin: 4px 0 8px; }
+p, ul, ol, dl { margin: 0 0 16px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.small { font-size: .875rem; color: var(--soft); }
+.site { display: flex; align-items: center; min-height: var(--tap); font-weight: 700; border-bottom: 1px solid var(--line); }
+.skip { position: absolute; left: -999em; }
+.skip:focus { position: fixed; left: 8px; top: 8px; z-index: 30; background: var(--surface); padding: 12px 16px; border: 2px solid var(--ink); border-radius: var(--r); }
+
+/* Urgent rows: open when pressed. The row text says when it applies */
+.urgent { display: grid; gap: 8px; margin: 16px 0; }
+details.fold { background: var(--surface); border: 2px solid var(--warn); border-radius: var(--r); }
+details.more { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); margin: 0 0 16px; }
+details > summary { cursor: pointer; min-height: var(--tap); padding: 10px 12px; font-weight: 700; }
+details > :not(summary) { margin-left: 12px; margin-right: 12px; }
+details ul { padding-left: 1.2em; }
+a[href^="tel:"] { font-weight: 700; }
+
+/* Choose a situation */
+.choices { list-style: none; padding: 0; display: grid; gap: 8px; }
+.choices a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap); padding: 10px 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); font-weight: 700; text-decoration: none; }
+.choices a::after { content: "›"; font-size: 1.375rem; line-height: 1; color: var(--soft); }
+.choices a:hover { text-decoration: underline; }
+
+/* Do today: the coloured panel holds only the single top-priority action */
+.today { background: var(--today); border-radius: var(--r); padding: 16px; margin: 0 0 16px; }
+.today h3 { font-size: 1rem; margin: 0; }
+dl.facts dt { font-weight: 700; }
+dl.facts dd { margin: 0 0 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 8px 20px; border-radius: var(--r);
+  border: 2px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+
+/* Words to say */
+.say { background: var(--say); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 12px 16px; margin: 0 0 16px; }
+.say-h { font-weight: 700; margin-bottom: 4px; }
+.say p:last-child { margin-bottom: 0; }
+
+.next { list-style: none; padding: 0; }
+.next li { border-top: 1px solid var(--line); padding: 12px 0 0; }
+.next b { display: block; }
+.sources { font-size: .875rem; color: var(--soft); padding-left: 1.2em; }
+
+/* Quick exit: fixed to the bottom of the screen */
+.exit-dock { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: flex-end; background: var(--bg); border-top: 1px solid var(--line);
+  padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) 12px; }
+.exit-btn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 2px 16px; background: var(--surface); color: var(--ink);
+  border: 2px solid var(--ink); border-radius: var(--r); font-weight: 700; text-decoration: none; white-space: nowrap; }
+:target, :focus { scroll-margin-bottom: 5rem; }
+[hidden] { display: none !important; }
+@media print { .exit-dock, .btn, .skip { display: none; } body { padding-bottom: 0; } .situation[hidden] { display: block !important; } }
+</style>
+</head>
+<body>
+<a class="skip" id="quickExitTop" href="https://example.org/" rel="noreferrer" aria-describedby="exitNote">Quick exit (go to the [[destination name]] page)</a>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="page">
+<div class="site">[[Site name]]</div>
+<header>
+<h1>When [[the problem]]</h1>
+<p>Choose the situation closest to yours. You will see what to do today and words you can say at the office as they are.</p>
+</header>
+
+<div class="urgent" id="urgent">
+<p class="small">In an emergency (press to see where to get help)</p>
+<details class="fold"><summary>If your life is in danger</summary>
+<ul>
+<li>[[If you are in immediate danger and need the police]]: <a href="tel:000">[[number]]</a></li>
+<li>[[If you are injured or suddenly ill and need an ambulance]]: <a href="tel:000">[[number]]</a></li>
+<li>[[If you feel you cannot go on]]: [[name of the helpline]] <a href="tel:000">[[number]]</a> ([[hours, call charges]])</li>
+<li>[[If you need to get away from violence]]: [[name of the service]] <a href="tel:000">[[number]]</a> ([[hours]])</li>
+</ul>
+</details>
+<details class="fold"><summary>If you have nowhere to sleep tonight, or no food or money today</summary>
+<p>[[The name of the public office to go to first and how to find it. Words to say there. Where to turn when the office is closed]]</p>
+</details>
+<details class="fold"><summary>If you need to close this quickly for your safety</summary>
+<p id="exitNote">This button is for when someone dangerous to you, such as an abuser, comes near and must not see the screen. Press "Quick exit" at the bottom of the screen to move to the [[destination name]] page. The record that you opened this page (your browsing history) is not erased. Pressing Back may open a page you viewed before.</p>
+</details>
+</div>
+
+<main id="main">
+<section aria-labelledby="pick-h">
+<h2 id="pick-h">Choose the closest situation</h2>
+<p class="small">Your choice is not sent anywhere and is not saved.</p>
+<ul class="choices">
+<li><a href="#bamen1" data-pick="bamen1">[[Situation 1: when it applies, in the person's own words]]</a></li>
+<li><a href="#bamen2" data-pick="bamen2">[[Situation 2]]</a></li>
+<li><a href="#wakaranai" data-pick="wakaranai">Not sure / several apply</a></li>
+</ul>
+<p id="showAllRow" hidden><button type="button" class="btn" id="showAll">Show all guidance</button></p>
+<p class="small" id="status" role="status"></p>
+</section>
+
+<section class="situation" id="bamen1" aria-labelledby="bamen1-h" tabindex="-1">
+<h2 id="bamen1-h">[[Situation 1]]</h2>
+<div class="today">
+<h3>Do today</h3>
+<h4>[[One action. Example: phone the ... office]]</h4>
+<dl class="facts">
+<dt>Who it is for</dt><dd>[[Who can use it. Do not state whether they will qualify]]</dd>
+<dt>Deadline</dt><dd>[[By when. What can be done if it has passed]]</dd>
+<dt>Where to go</dt><dd>[[Name of the office, how to find it, opening hours]]</dd>
+<dt>Documents</dt><dd>[[What to bring. If they can ask for help without all of it, say so]]</dd>
+</dl>
+<p><a class="btn primary" href="https://example.org/">[[Find the office (name of the publisher)]]</a></p>
+</div>
+<div class="say">
+<p class="say-h">Words you can say on the phone or at the office</p>
+<p id="say_bamen1">"[[The first sentence to say. Only the circumstances of someone who chose this situation]]"</p>
+<p hidden class="copy-row"><button type="button" class="btn" data-copy="say_bamen1">Copy these words</button> <span class="small" role="status"></span></p>
+</div>
+<h3>What to check next</h3>
+<ul class="next">
+<li><b>[[Next thing to do]]</b><p>[[A short explanation and a link whose text says where it goes]]</p></li>
+<li><b>[[After that]]</b><p>[[A short explanation]]</p></li>
+</ul>
+<details class="more"><summary>[[A note that concerns only some readers. If it has a deadline or condition, write its key point here]]</summary>
+<p>[[The note itself]]</p>
+</details>
+</section>
+
+<section class="situation" id="bamen2" aria-labelledby="bamen2-h" tabindex="-1">
+<h2 id="bamen2-h">[[Situation 2]]</h2>
+<div class="today">
+<h3>Do today</h3>
+<h4>[[One action]]</h4>
+<dl class="facts">
+<dt>Who it is for</dt><dd>[[ ]]</dd>
+<dt>Where to go</dt><dd>[[ ]]</dd>
+</dl>
+</div>
+<div class="say">
+<p class="say-h">Words you can say on the phone or at the office</p>
+<p id="say_bamen2">"[[ ]]"</p>
+<p hidden class="copy-row"><button type="button" class="btn" data-copy="say_bamen2">Copy these words</button> <span class="small" role="status"></span></p>
+</div>
+</section>
+
+<section class="situation" id="wakaranai" aria-labelledby="wakaranai-h" tabindex="-1">
+<h2 id="wakaranai-h">Not sure / several apply</h2>
+<div class="today">
+<h3>Do today</h3>
+<h4>[[Contact a service that helps you work out where to start]]</h4>
+<dl class="facts">
+<dt>Where to go</dt><dd>[[Name of the office, how to find it, opening hours]]</dd>
+</dl>
+</div>
+<div class="say">
+<p class="say-h">Words you can say on the phone or at the office</p>
+<p id="say_wakaranai">"[[I do not know where to start. My problem is ...]]"</p>
+<p hidden class="copy-row"><button type="button" class="btn" data-copy="say_wakaranai">Copy these words</button> <span class="small" role="status"></span></p>
+</div>
+</section>
+
+<section aria-labelledby="denwa-h" id="denwa">
+<h2 id="denwa-h">If phoning or going out is hard</h2>
+<p>[[Services you can reach by chat, email or fax. What to tell someone who phones for you]]</p>
+</section>
+
+<section aria-labelledby="src-h">
+<h2 id="src-h">Sources and dates checked</h2>
+<ul class="sources">
+<li>[[Publisher]]: [[Title of the document]] ([[what the document says]]) <a href="https://example.org/">[[URL]]</a> Checked [[YYYY-MM-DD]]</li>
+</ul>
+<p class="small">This page is made by [[operator]]. [[It is not a government service]]. The office decides whether you qualify. Last updated [[YYYY-MM-DD]]</p>
+</section>
+</main>
+</div>
+
+<div class="exit-dock"><a class="exit-btn" id="quickExit" href="https://example.org/" rel="noreferrer" aria-describedby="exitNote">Quick exit</a></div>
+
+<script>
+(function () {
+  "use strict";
+  var EXIT_URL = "https://example.org/";   // Quick exit destination. Keep the same as the two href values above
+  var EXIT_TITLE = "[[destination name]]";
+  var $ = function (id) { return document.getElementById(id); };
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".situation"));
+  var status = $("status"), allRow = $("showAllRow");
+
+  // Choosing a situation: fold only when scripts run. Without scripts, all guidance stays visible.
+  function showOnly(id, focus) {
+    var sec = $(id);
+    if (!sec || sections.indexOf(sec) < 0) return;
+    sections.forEach(function (s) { s.hidden = s !== sec; });
+    allRow.hidden = false;
+    status.textContent = "Showing guidance for: " + sec.querySelector("h2").textContent;
+    if (focus) { sec.scrollIntoView({ block: "start" }); try { sec.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function showAll() {
+    sections.forEach(function (s) { s.hidden = false; });
+    allRow.hidden = true;
+    status.textContent = "Showing all guidance.";
+  }
+  function sectionOf(el) { return el && el.closest ? el.closest(".situation") : null; }
+  function fromHash() {
+    var id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    var t = id ? $(id) : null, sec = sectionOf(t);
+    if (sec) { showOnly(sec.id, false); t.scrollIntoView({ block: "start" }); return true; }
+    return false;
+  }
+  if (!fromHash()) { sections.forEach(function (s) { s.hidden = true; }); allRow.hidden = false; }
+  window.addEventListener("hashchange", fromHash);
+  $("showAll").addEventListener("click", showAll);
+
+  // Show the copy buttons only when scripts run.
+  Array.prototype.forEach.call(document.querySelectorAll(".copy-row"), function (r) { r.hidden = false; });
+  function copy(id, btn) {
+    var text = $(id).textContent, msg = btn.parentNode.querySelector("[role=status]");
+    var done = function (ok) { msg.textContent = ok ? "Copied." : "Could not copy. Press and hold the words to select them."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  }
+
+  document.addEventListener("click", function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var c = ev.target.closest("[data-copy]");
+    if (c) { copy(c.getAttribute("data-copy"), c); return; }
+    var pick = ev.target.closest("[data-pick]");
+    if (pick) {
+      ev.preventDefault();
+      var id = pick.getAttribute("data-pick");
+      // Do not add history entries (otherwise Back returns to this page after a quick exit)
+      if (history.replaceState) history.replaceState(null, "", "#" + id);
+      showOnly(id, true);
+      return;
+    }
+    var a = ev.target.closest('a[href^="#"]');
+    if (a) {
+      var t = $(decodeURIComponent(a.getAttribute("href").slice(1)));
+      if (!t) return;
+      ev.preventDefault();
+      var sec = sectionOf(t);
+      if (sec) sec.hidden = false;   // a link into a hidden situation shows it first
+      for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+      if (history.replaceState) history.replaceState(null, "", "#" + t.id);
+      t.scrollIntoView({ block: "start" });
+    }
+  });
+
+  // Open everything for print (paper cannot be pressed).
+  window.addEventListener("beforeprint", function () {
+    showAll();
+    Array.prototype.forEach.call(document.querySelectorAll("details"), function (d) { d.open = true; });
+  });
+
+  // Quick exit: blank the screen, change the title, replace this history entry and move.
+  // If anything fails it still moves, as a plain link. Browsing history cannot be erased, so never say it is.
+  function leave(ev) {
+    try { ev.preventDefault(); document.body.innerHTML = ""; try { document.title = EXIT_TITLE; } catch (e) {} window.location.replace(EXIT_URL); }
+    catch (err) { window.location.href = EXIT_URL; }
+  }
+  ["quickExit", "quickExitTop"].forEach(function (id) { var el = $(id); if (el) el.addEventListener("click", leave); });
+})();
+</script>
+</body>
+</html>

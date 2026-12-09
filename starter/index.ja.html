@@ -1,0 +1,301 @@
+<!doctype html>
+<!--
+  1つのファイルで動く、相談ページの雛形（2026-12-09）
+  作者：くらしの助け舟 https://tako430ox-eng.github.io/shien-news/ ／ MIT License（LICENSE を参照）
+
+  使い方
+  1. 【 】で囲んだ所を、自分の国・地域の公式資料で確かめた中身に置き換える。確かめていないことは書かない。
+  2. <html lang="…"> を自分の言葉にする。文字の大きさと行間は、その言葉に合う値に測り直す。
+  3. 「すぐ閉じる」の行き先（EXIT_URL と、href が同じ2か所）を、ありふれたページ（天気予報など）にする。
+  4. 場面を増やすときは、<li> の data-pick と、<section class="situation" id="…"> の id をそろえる。
+  5. 公開前に、手引きの 3章（下限）・4章（根拠表）・5章（レビュー）を通す。
+
+  約束（変えないでほしいこと）
+  - 外のサーバーから何も読み込まない。入力や選んだ内容をどこにも送らない。広告と、個人を追いかける解析を入れない（数えるなら、手引きの2章のとおりに）。
+  - スクリプトが動かなくても、全部の案内が読める。
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【困りごと】のとき、今日やることと相談先｜【サイト名】</title>
+<meta name="description" content="【だれのための、何が分かるページかを1〜2文で】">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1c1b19; --soft: #55524c; --line: #8a857c;
+  --accent: #0b5d4b; --accent-ink: #ffffff; --today: #e9f3ee; --warn: #b3261e; --say: #f3efe6;
+  --tap: 48px; --r: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #171716; --surface: #222220; --ink: #f1efe9; --soft: #c2beb5; --line: #8f8a80;
+    --accent: #8fd3bd; --accent-ink: #10241e; --today: #1f2e29; --warn: #ff8a80; --say: #2a2925; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.7 system-ui, sans-serif; overflow-wrap: anywhere;
+  padding-bottom: calc(max(var(--tap) + 16px, 3rem) + env(safe-area-inset-bottom, 0px)); }
+.page { max-width: 42rem; margin: 0 auto; padding: 0 16px 32px; }
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 16px 0 8px; }
+h2 { font-size: 1.375rem; line-height: 1.5; margin: 32px 0 8px; }
+h3 { font-size: 1.125rem; line-height: 1.5; margin: 24px 0 8px; }
+h4 { font-size: 1.375rem; line-height: 1.5; margin: 4px 0 8px; }
+p, ul, ol, dl { margin: 0 0 16px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.small { font-size: .875rem; color: var(--soft); }
+.site { display: flex; align-items: center; min-height: var(--tap); font-weight: 700; border-bottom: 1px solid var(--line); }
+.skip { position: absolute; left: -999em; }
+.skip:focus { position: fixed; left: 8px; top: 8px; z-index: 30; background: var(--surface); padding: 12px 16px; border: 2px solid var(--ink); border-radius: var(--r); }
+
+/* 緊急の行：押すと開く。行の文は「どんなときか」 */
+.urgent { display: grid; gap: 8px; margin: 16px 0; }
+details.fold { background: var(--surface); border: 2px solid var(--warn); border-radius: var(--r); }
+details.more { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); margin: 0 0 16px; }
+details > summary { cursor: pointer; min-height: var(--tap); padding: 10px 12px; font-weight: 700; }
+details > :not(summary) { margin-left: 12px; margin-right: 12px; }
+details ul { padding-left: 1.2em; }
+a[href^="tel:"] { font-weight: 700; }
+
+/* 場面を選ぶ */
+.choices { list-style: none; padding: 0; display: grid; gap: 8px; }
+.choices a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap); padding: 10px 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); font-weight: 700; text-decoration: none; }
+.choices a::after { content: "›"; font-size: 1.375rem; line-height: 1; color: var(--soft); }
+.choices a:hover { text-decoration: underline; }
+
+/* 今日やること：色の面に入れるのは、最優先の行動1つだけ */
+.today { background: var(--today); border-radius: var(--r); padding: 16px; margin: 0 0 16px; }
+.today h3 { font-size: 1rem; margin: 0; }
+dl.facts dt { font-weight: 700; }
+dl.facts dd { margin: 0 0 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 8px 20px; border-radius: var(--r);
+  border: 2px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+
+/* そのまま言える文 */
+.say { background: var(--say); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 12px 16px; margin: 0 0 16px; }
+.say-h { font-weight: 700; margin-bottom: 4px; }
+.say p:last-child { margin-bottom: 0; }
+
+.next { list-style: none; padding: 0; }
+.next li { border-top: 1px solid var(--line); padding: 12px 0 0; }
+.next b { display: block; }
+.sources { font-size: .875rem; color: var(--soft); padding-left: 1.2em; }
+
+/* すぐ閉じる：画面の下に固定 */
+.exit-dock { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: flex-end; background: var(--bg); border-top: 1px solid var(--line);
+  padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) 12px; }
+.exit-btn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 2px 16px; background: var(--surface); color: var(--ink);
+  border: 2px solid var(--ink); border-radius: var(--r); font-weight: 700; text-decoration: none; white-space: nowrap; }
+:target, :focus { scroll-margin-bottom: 5rem; }
+[hidden] { display: none !important; }
+@media print { .exit-dock, .btn, .skip { display: none; } body { padding-bottom: 0; } .situation[hidden] { display: block !important; } }
+</style>
+</head>
+<body>
+<a class="skip" id="quickExitTop" href="https://example.org/" rel="noreferrer" aria-describedby="exitNote">すぐ閉じる（【行き先の名前】のページへ移る）</a>
+<a class="skip" href="#main">本文へ</a>
+<div class="page">
+<div class="site">【サイト名】</div>
+<header>
+<h1>【困りごと】のとき</h1>
+<p>いちばん近い場面を選ぶと、今日やることと、窓口でそのまま言える文が出ます。</p>
+</header>
+
+<div class="urgent" id="urgent">
+<p class="small">緊急のとき（押すと相談先が出ます）</p>
+<details class="fold"><summary>命の危険があるとき</summary>
+<ul>
+<li>【危険が迫り、警察にすぐ来てほしいとき】：<a href="tel:000">【番号】</a></li>
+<li>【けがや急病で、救急車が必要なとき】：<a href="tel:000">【番号】</a></li>
+<li>【死にたいほどつらいとき】：【相談先の名前】 <a href="tel:000">【番号】</a>（【受付時間・通話料】）</li>
+<li>【暴力から逃げたいとき】：【相談先の名前】 <a href="tel:000">【番号】</a>（【受付時間】）</li>
+</ul>
+</details>
+<details class="fold"><summary>今夜寝る場所がない、今日の食べ物やお金がないとき</summary>
+<p>【最初に行く公的な窓口の名前と探し方。そこで言う文。窓口が閉まっている時間の相談先】</p>
+</details>
+<details class="fold"><summary>安全のために、すぐ閉じたいとき</summary>
+<p id="exitNote">暴力をふるう人など、画面を見られると危ない相手がそばに来たときのためのボタンです。画面の下の「すぐ閉じる」を押すと、【行き先の名前】のページに移ります。このページを開いた記録（閲覧履歴）は消えません。「戻る」を押すと、前に見たページが開くことがあります。</p>
+</details>
+</div>
+
+<main id="main">
+<section aria-labelledby="pick-h">
+<h2 id="pick-h">いちばん近い場面を選ぶ</h2>
+<p class="small">選んだ内容はどこにも送らず、保存もしません。</p>
+<ul class="choices">
+<li><a href="#bamen1" data-pick="bamen1">【場面1：本人の言葉で、どんなときか】</a></li>
+<li><a href="#bamen2" data-pick="bamen2">【場面2】</a></li>
+<li><a href="#wakaranai" data-pick="wakaranai">分からない・いくつも当てはまる</a></li>
+</ul>
+<p id="showAllRow" hidden><button type="button" class="btn" id="showAll">すべての案内を開く</button></p>
+<p class="small" id="status" role="status"></p>
+</section>
+
+<section class="situation" id="bamen1" aria-labelledby="bamen1-h" tabindex="-1">
+<h2 id="bamen1-h">【場面1】</h2>
+<div class="today">
+<h3>今日やること</h3>
+<h4>【行動を1つ。例：◯◯の窓口に電話する】</h4>
+<dl class="facts">
+<dt>対象</dt><dd>【使える人。受けられるかどうかは言い切らない】</dd>
+<dt>期限</dt><dd>【いつまで。過ぎたときにできること】</dd>
+<dt>相談先</dt><dd>【窓口の名前、探し方、受付時間】</dd>
+<dt>書類</dt><dd>【持ち物。そろわなくても相談できるなら、そう書く】</dd>
+</dl>
+<p><a class="btn primary" href="https://example.org/">【窓口を探す（発行元の名前）】</a></p>
+</div>
+<div class="say">
+<p class="say-h">電話や窓口でそのまま言える文</p>
+<p id="say_bamen1">「【最初に言う文。この場面を選んだ人の事情だけを入れる】」</p>
+<p hidden class="copy-row"><button type="button" class="btn" data-copy="say_bamen1">この文をコピー</button> <span class="small" role="status"></span></p>
+</div>
+<h3>続けて確かめること</h3>
+<ul class="next">
+<li><b>【次にやること】</b><p>【短い説明と、行き先が分かるリンク】</p></li>
+<li><b>【その次】</b><p>【短い説明】</p></li>
+</ul>
+<details class="more"><summary>【一部の人だけに関係する補足。期限や条件があるなら、その要点をここに書く】</summary>
+<p>【補足の中身】</p>
+</details>
+</section>
+
+<section class="situation" id="bamen2" aria-labelledby="bamen2-h" tabindex="-1">
+<h2 id="bamen2-h">【場面2】</h2>
+<div class="today">
+<h3>今日やること</h3>
+<h4>【行動を1つ】</h4>
+<dl class="facts">
+<dt>対象</dt><dd>【 】</dd>
+<dt>相談先</dt><dd>【 】</dd>
+</dl>
+</div>
+<div class="say">
+<p class="say-h">電話や窓口でそのまま言える文</p>
+<p id="say_bamen2">「【 】」</p>
+<p hidden class="copy-row"><button type="button" class="btn" data-copy="say_bamen2">この文をコピー</button> <span class="small" role="status"></span></p>
+</div>
+</section>
+
+<section class="situation" id="wakaranai" aria-labelledby="wakaranai-h" tabindex="-1">
+<h2 id="wakaranai-h">分からない・いくつも当てはまる</h2>
+<div class="today">
+<h3>今日やること</h3>
+<h4>【何から相談すればよいかを一緒に考えてくれる窓口に連絡する】</h4>
+<dl class="facts">
+<dt>相談先</dt><dd>【窓口の名前、探し方、受付時間】</dd>
+</dl>
+</div>
+<div class="say">
+<p class="say-h">電話や窓口でそのまま言える文</p>
+<p id="say_wakaranai">「【何から相談すればよいか分かりません。困っていることは◯◯です】」</p>
+<p hidden class="copy-row"><button type="button" class="btn" data-copy="say_wakaranai">この文をコピー</button> <span class="small" role="status"></span></p>
+</div>
+</section>
+
+<section aria-labelledby="denwa-h" id="denwa">
+<h2 id="denwa-h">電話や外出が難しいとき</h2>
+<p>【チャット、メール、FAX で相談できる窓口。だれかに代わりに電話してもらうときに伝えること】</p>
+</section>
+
+<section aria-labelledby="src-h">
+<h2 id="src-h">出典と確かめた日</h2>
+<ul class="sources">
+<li>【発行元】：【資料の題名】（【その資料に書いてあること】） <a href="https://example.org/">【URL】</a>　確認日 【年-月-日】</li>
+</ul>
+<p class="small">このページは【運営者】が作っています。【国・自治体の事業ではありません】。受けられるかどうかは窓口が決めます。最終更新 【年-月-日】</p>
+</section>
+</main>
+</div>
+
+<div class="exit-dock"><a class="exit-btn" id="quickExit" href="https://example.org/" rel="noreferrer" aria-describedby="exitNote">すぐ閉じる</a></div>
+
+<script>
+(function () {
+  "use strict";
+  var EXIT_URL = "https://example.org/";   // 「すぐ閉じる」の行き先。上の href 2か所と同じにする
+  var EXIT_TITLE = "【行き先の名前】";
+  var $ = function (id) { return document.getElementById(id); };
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".situation"));
+  var status = $("status"), allRow = $("showAllRow");
+
+  // 場面を選ぶ：スクリプトが動くときだけ畳む。動かないときは、全部の案内が出たまま。
+  function showOnly(id, focus) {
+    var sec = $(id);
+    if (!sec || sections.indexOf(sec) < 0) return;
+    sections.forEach(function (s) { s.hidden = s !== sec; });
+    allRow.hidden = false;
+    status.textContent = "「" + sec.querySelector("h2").textContent + "」の案内を出しました。";
+    if (focus) { sec.scrollIntoView({ block: "start" }); try { sec.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function showAll() {
+    sections.forEach(function (s) { s.hidden = false; });
+    allRow.hidden = true;
+    status.textContent = "すべての案内を出しました。";
+  }
+  function sectionOf(el) { return el && el.closest ? el.closest(".situation") : null; }
+  function fromHash() {
+    var id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    var t = id ? $(id) : null, sec = sectionOf(t);
+    if (sec) { showOnly(sec.id, false); t.scrollIntoView({ block: "start" }); return true; }
+    return false;
+  }
+  if (!fromHash()) { sections.forEach(function (s) { s.hidden = true; }); allRow.hidden = false; }
+  window.addEventListener("hashchange", fromHash);
+  $("showAll").addEventListener("click", showAll);
+
+  // コピーのボタンは、スクリプトが動くときだけ出す。
+  Array.prototype.forEach.call(document.querySelectorAll(".copy-row"), function (r) { r.hidden = false; });
+  function copy(id, btn) {
+    var text = $(id).textContent, msg = btn.parentNode.querySelector("[role=status]");
+    var done = function (ok) { msg.textContent = ok ? "コピーしました。" : "コピーできませんでした。文を長押しして選んでください。"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  }
+
+  document.addEventListener("click", function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var c = ev.target.closest("[data-copy]");
+    if (c) { copy(c.getAttribute("data-copy"), c); return; }
+    var pick = ev.target.closest("[data-pick]");
+    if (pick) {
+      ev.preventDefault();
+      var id = pick.getAttribute("data-pick");
+      // 履歴を増やさない（増えると、「すぐ閉じる」のあと「戻る」でこのページに戻れてしまう）
+      if (history.replaceState) history.replaceState(null, "", "#" + id);
+      showOnly(id, true);
+      return;
+    }
+    var a = ev.target.closest('a[href^="#"]');
+    if (a) {
+      var t = $(decodeURIComponent(a.getAttribute("href").slice(1)));
+      if (!t) return;
+      ev.preventDefault();
+      var sec = sectionOf(t);
+      if (sec) sec.hidden = false;   // 隠れている場面へのリンクは、出してから移る
+      for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+      if (history.replaceState) history.replaceState(null, "", "#" + t.id);
+      t.scrollIntoView({ block: "start" });
+    }
+  });
+
+  // 印刷のときは全部開く（紙では押せない）。
+  window.addEventListener("beforeprint", function () {
+    showAll();
+    Array.prototype.forEach.call(document.querySelectorAll("details"), function (d) { d.open = true; });
+  });
+
+  // すぐ閉じる：画面を空にし、題名を替え、今のページの履歴を置き換えて移る。
+  // 何かが失敗しても、リンクとして必ず移る。閲覧履歴は消せないので、説明では「消える」と言わない。
+  function leave(ev) {
+    try { ev.preventDefault(); document.body.innerHTML = ""; try { document.title = EXIT_TITLE; } catch (e) {} window.location.replace(EXIT_URL); }
+    catch (err) { window.location.href = EXIT_URL; }
+  }
+  ["quickExit", "quickExitTop"].forEach(function (id) { var el = $(id); if (el) el.addEventListener("click", leave); });
+})();
+</script>
+</body>
+</html>
