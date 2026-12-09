@@ -91,7 +91,13 @@ dl.facts dd { margin: 0 0 8px; }
   border: 2px solid var(--ink); border-radius: var(--r); font-weight: 700; text-decoration: none; white-space: nowrap; }
 :target, :focus { scroll-margin-bottom: 5rem; }
 [hidden] { display: none !important; }
-@media print { .exit-dock, .btn, .skip { display: none; } body { padding-bottom: 0; } .situation[hidden] { display: block !important; } }
+@media print {
+  .exit-dock, .btn, .skip, #showAllRow, #status { display: none; }
+  body { padding-bottom: 0; }
+  .situation[hidden] { display: block !important; }
+  /* スクリプトが動かなくても、閉じた details の本文を印刷する。 */
+  details::details-content { content-visibility: visible !important; }
+}
 </style>
 </head>
 <body>
@@ -282,10 +288,26 @@ dl.facts dd { margin: 0 0 8px; }
     }
   });
 
-  // 印刷のときは全部開く（紙では押せない）。
+  // 印刷の間だけ全部開き、終了・取り消し後は印刷前の状態に戻す。
+  var printState = null;
   window.addEventListener("beforeprint", function () {
-    showAll();
-    Array.prototype.forEach.call(document.querySelectorAll("details"), function (d) { d.open = true; });
+    // 同じ印刷中に複数回呼ばれても、元の状態を上書きしない。
+    if (printState) return;
+    printState = {
+      sections: sections.map(function (s) { return { el: s, hidden: s.hidden }; }),
+      details: Array.prototype.map.call(document.querySelectorAll("details"), function (d) {
+        return { el: d, open: d.open };
+      })
+    };
+    // showAll() は呼ばず、場面選択の案内文とボタンの状態を保つ。
+    printState.sections.forEach(function (item) { item.el.hidden = false; });
+    printState.details.forEach(function (item) { item.el.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    if (!printState) return;
+    printState.details.forEach(function (item) { item.el.open = item.open; });
+    printState.sections.forEach(function (item) { item.el.hidden = item.hidden; });
+    printState = null;
   });
 
   // すぐ閉じる：画面を空にし、題名を替え、今のページの履歴を置き換えて移る。
