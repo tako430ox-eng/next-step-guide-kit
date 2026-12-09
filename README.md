@@ -97,7 +97,7 @@ From the top, in this order.
 
 - May be folded: extra detail that only some readers need.
 - Not folded: content most readers need, and deadlines, conditions and things they must not do. If you fold a note that has a deadline or condition, write its key point in the clickable heading.
-- Do not put a fold inside a fold. Use a component that opens without scripts (`<details>`). Open everything when printing.
+- Do not put a fold inside a fold. Use a component that opens without scripts (`<details>`). Open everything when printing, and restore the previous open/closed state afterwards (also when printing is cancelled).
 
 **Minimums for appearance**
 
